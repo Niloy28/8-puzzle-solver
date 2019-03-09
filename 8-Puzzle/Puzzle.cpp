@@ -27,6 +27,17 @@ void Puzzle::write_output(const std::string& file_name)
 
 void Puzzle::select_target_goal()
 {
-	unsigned avg = 0;
+	unsigned tile_count = 0;
 
+	for(size_t i = 0; i != m_initial_state.grid_layout.size(); ++i) {
+		if(m_initial_state.grid_layout[i] == ' ') continue;
+
+		for(size_t j = i + 1; j != m_initial_state.grid_layout.size(); ++j) {
+			if(m_initial_state.grid_layout[i] - '0' < m_initial_state.grid_layout[j] - '0')
+				++tile_count;
+		}
+	}
+
+	if(tile_count % 2) m_reachable_goal = m_goal_states[1];
+	else m_reachable_goal = m_goal_states[0];
 }

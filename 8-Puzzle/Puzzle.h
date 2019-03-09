@@ -1,8 +1,6 @@
 #ifndef PUZZLE_H
 #define PUZZLE_H
 
-#include <vector>
-#include <queue>
 #include <array>
 #include "PuzzleNode.h"
 
@@ -16,6 +14,7 @@ public:
 private:
 	const std::array<std::string, 2> m_goal_states = {" 12345678", "1238 4765"};
 	PuzzleNode m_initial_state;
+	std::string m_reachable_goal;
 
 	// utility function
 	void select_target_goal();
