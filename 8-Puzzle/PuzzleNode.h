@@ -8,26 +8,28 @@ enum direction { north, south, east, west };
 
 struct PuzzleNode
 {
-	std::vector<std::vector<direction>> possible_directions = { {east, south},        {east, south, west},        {south, west},
-																	  {north, east, south}, {north, east, south, west}, {north, south, west},
-																	  {north, east},        {north, east, west},        {north, west} };
+	static std::vector<std::vector<direction>> possible_directions;
 
 	std::string grid_layout;
 	unsigned distance_from_source = 0;
 	unsigned distance_from_goal = 0;
+	PuzzleNode* parent_node = nullptr;
 
 	PuzzleNode() = default;
 	explicit PuzzleNode(const std::string& grid_layout);
+	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source);
+	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source, unsigned distance_from_goal);
+	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source, unsigned distance_from_goal, PuzzleNode* parent);
 
 	bool operator == (const PuzzleNode& puzzle_node) const;
 	bool operator != (const PuzzleNode& puzzle_node) const;
 	bool operator > (const PuzzleNode& puzzle_node) const;
 
-	void append(const std::string& cs);
 	bool is_unique(std::vector<PuzzleNode>& visited_nodes) const;
+	std::vector<PuzzleNode> generate_successors(const PuzzleNode& goal_node) const;
 
 private:
-	unsigned calculate_heuristic(const std::string&);
+	unsigned calculate_heuristic(const PuzzleNode& goal_node) const;
 };
 
 #endif
