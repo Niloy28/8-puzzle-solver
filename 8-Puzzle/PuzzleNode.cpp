@@ -25,12 +25,12 @@ PuzzleNode::PuzzleNode(const std::string& grid_layout, const unsigned distance_f
 	this->distance_from_goal = distance_from_goal;
 }
 
-PuzzleNode::PuzzleNode(const std::string& grid_layout, const unsigned distance_from_source, const unsigned distance_from_goal, PuzzleNode* parent)
+PuzzleNode::PuzzleNode(const std::string& grid_layout, const unsigned distance_from_source, const unsigned distance_from_goal, PuzzleNode parent)
 {
 	this->grid_layout = grid_layout;
 	this->distance_from_source = distance_from_source;
 	this->distance_from_goal = distance_from_goal;
-	this->parent_node = parent;
+	this->parent_node.push_back(parent);
 }
 
 bool PuzzleNode::operator == (const PuzzleNode& puzzle_node) const
@@ -50,9 +50,8 @@ bool PuzzleNode::operator > (const PuzzleNode& puzzle_node) const
 
 bool PuzzleNode::is_unique(std::vector<PuzzleNode>& visited_nodes) const
 {
-	for (auto& node : visited_nodes) {
+	for (auto& node : visited_nodes)
 		if (*this == node) return false;
-	}
 
 	return true;
 }
@@ -82,7 +81,7 @@ unsigned PuzzleNode::calculate_heuristic(const PuzzleNode& goal_node) const
 	return heuristic_distance + misplaced_tile_count;
 }
 
-std::vector<PuzzleNode> PuzzleNode::generate_successors(const PuzzleNode& goal_node) const
+std::vector<PuzzleNode> PuzzleNode::generate_successors(const PuzzleNode& goal_node)
 {
 	std::vector<PuzzleNode> successors;
 
@@ -103,19 +102,19 @@ std::vector<PuzzleNode> PuzzleNode::generate_successors(const PuzzleNode& goal_n
 		switch (direction) {
 		case north:
 			std::swap(grid_layout[gap_index], grid_layout[gap_index - 3]);
-			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), parent_node);
+			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), *this);
 			break;
 		case south:
 			std::swap(grid_layout[gap_index], grid_layout[gap_index + 3]);
-			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), parent_node);
+			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), *this);
 			break;
 		case east:
 			std::swap(grid_layout[gap_index], grid_layout[gap_index + 1]);
-			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), parent_node);
+			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), *this);
 			break;
 		case west:
 			std::swap(grid_layout[gap_index], grid_layout[gap_index - 1]);
-			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), parent_node);
+			successors.emplace_back(grid_layout, distance_from_source + 1, PuzzleNode(grid_layout).calculate_heuristic(goal_node), *this);
 			break;
 		default: break;
 		}

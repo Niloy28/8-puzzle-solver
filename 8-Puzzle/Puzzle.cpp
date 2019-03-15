@@ -1,14 +1,15 @@
 #include <fstream>
-#include <sstream>
 
 #include <vector>
 #include <queue>
 
 #include <functional>
+#include <algorithm>
+#include <iterator>
 
 #include "Puzzle.h"
 
-std::array<PuzzleNode, 2> Puzzle::m_goal_states = {PuzzleNode(" 12345678"), PuzzleNode("1238 4765")};
+std::array<PuzzleNode, 2> Puzzle::m_goal_states = { PuzzleNode(" 12345678"), PuzzleNode("1238 4765") };
 
 void Puzzle::read_initial_state(const std::string& file_name)
 {
@@ -38,7 +39,7 @@ void Puzzle::solve_puzzle()
 			m_result_state = current_node;
 			return;
 		}
-		
+
 		node_priority_queue.pop();
 		std::vector<PuzzleNode> successors = current_node.generate_successors(m_reachable_goal);
 
@@ -51,12 +52,36 @@ void Puzzle::solve_puzzle()
 	}
 }
 
-void Puzzle::write_output(const std::string& file_name)
+void Puzzle::write_output(const std::string& file_name) const
 {
 	std::fstream fs;
 
 	fs.open(file_name, std::ios::out);
 
+	std::vector<PuzzleNode> path_nodes;
+	PuzzleNode current_node = m_result_state;
+	while (!current_node.parent_node.empty()) {
+		path_nodes.push_back(current_node);
+		current_node = current_node.parent_node[0];
+	}
+	path_nodes.push_back(m_initial_state);
+
+	std::reverse(path_nodes.begin(), path_nodes.end());
+
+	fs << "Number of steps required: " << path_nodes.size() << "\n";
+	fs << "Steps: " << "\n\n";
+	for (auto& node : path_nodes) {
+		unsigned i = 0;
+		while(i != node.grid_layout.size()) {
+			std::string sub_string = node.grid_layout.substr(i,3);
+			i += 3;
+
+			fs << sub_string << std::endl;
+		}
+		fs << "\n";
+		fs << " |\n"
+		   << " ˅\n";
+	}
 }
 
 void Puzzle::select_target_goal()
