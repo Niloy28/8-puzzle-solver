@@ -16,17 +16,17 @@ int main()
 
 	puzzle.read_initial_state(file_name);
 	std::cout << "Running search: ";
-	auto clock_start = std::chrono::high_resolution_clock::now();
+	const auto clock_start = std::chrono::high_resolution_clock::now();
 	puzzle.solve_puzzle();
-	auto clock_end = std::chrono::high_resolution_clock::now();
+	const auto clock_end = std::chrono::high_resolution_clock::now();
 
 	std::cout << "\nEnter output file name: ";
 	std::cin >> file_name;
 	puzzle.write_output(file_name);
 	std::cout << "Result written in " << file_name << std::endl;
 
-	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(clock_end - clock_start);
-	std::cout << "Time required for operation: " << duration.count() << " microseconds.";
+	auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(clock_end - clock_start);
+	std::cout << "Time required for search: " << duration.count() << " milliseconds.";
 
 	return 0;
 }

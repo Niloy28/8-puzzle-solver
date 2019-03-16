@@ -1,14 +1,19 @@
+// includes for I/O
 #include <fstream>
 
+// includes for containers
 #include <vector>
 #include <queue>
 
+// includes for methods
 #include <functional>
 #include <algorithm>
 #include <iterator>
 
+// user includes
 #include "Puzzle.h"
 
+// initialize the possible goal states
 std::array<PuzzleNode, 2> Puzzle::m_goal_states = { PuzzleNode(" 12345678"), PuzzleNode("1238 4765") };
 
 void Puzzle::read_initial_state(const std::string& file_name)
@@ -19,10 +24,8 @@ void Puzzle::read_initial_state(const std::string& file_name)
 	std::string temp;
 	std::string grid_layout;
 
-	fs >> std::noskipws;
-	while (std::getline(fs, temp)) {
+	while (std::getline(fs, temp)) 
 		m_initial_state.grid_layout += temp;
-	}
 	this->select_target_goal();
 }
 
@@ -43,6 +46,8 @@ void Puzzle::solve_puzzle()
 		node_priority_queue.pop();
 		std::vector<PuzzleNode> successors = current_node.generate_successors(m_reachable_goal);
 
+		// for each unique successor, push that successor into the priority queue,
+		// add the successor to visited_nodes
 		for (auto& successor : successors) {
 			if (successor.is_unique(visited_nodes)) {
 				node_priority_queue.push(successor);
@@ -58,6 +63,9 @@ void Puzzle::write_output(const std::string& file_name) const
 
 	fs.open(file_name, std::ios::out);
 
+	// path_nodes contain nodes from m_result_state to the initial state.
+	// the nodes are iteratively added, where the next node is initialized
+	// by the parent_node of the current node.
 	std::vector<PuzzleNode> path_nodes;
 	PuzzleNode current_node = m_result_state;
 	while (!current_node.parent_node.empty()) {
@@ -65,23 +73,22 @@ void Puzzle::write_output(const std::string& file_name) const
 		current_node = current_node.parent_node[0];
 	}
 	path_nodes.push_back(m_initial_state);
-
+	// reverse the vector so that the first element is m_initial_state
+	// and the last element is m_result_state.
 	std::reverse(path_nodes.begin(), path_nodes.end());
 
-	fs << "Number of steps required: " << path_nodes.size() << "\n";
+	// no. of steps = path_nodes.size() - 1, 
+	// since path_nodes contains the initial state, which is not
+	// a part of the steps.
+	fs << "Number of steps required: " << path_nodes.size() - 1 << "\n";
 	fs << "Steps: " << "\n\n";
 	for (auto& node : path_nodes) {
-		unsigned i = 0;
-		while(i != node.grid_layout.size()) {
-			std::string sub_string = node.grid_layout.substr(i,3);
-			i += 3;
-
-			fs << sub_string << std::endl;
-		}
-		fs << "\n";
+		fs << node << std::endl;
+		
 		fs << " |\n"
 		   << " ˅\n";
 	}
+	fs << "GOAL!";
 }
 
 void Puzzle::select_target_goal()

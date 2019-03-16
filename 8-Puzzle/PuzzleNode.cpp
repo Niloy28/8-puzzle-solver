@@ -3,6 +3,7 @@
 
 #include "PuzzleNode.h"
 
+// initialize possible sliding directions for each square on the 3x3 grid
 std::vector<std::vector<direction>> PuzzleNode::possible_directions = { {east, south},        {east, south, west},        {south, west},
 																		{north, east, south}, {north, east, south, west}, {north, south, west},
 																		{north, east},        {north, east, west},        {north, west} };
@@ -121,4 +122,18 @@ std::vector<PuzzleNode> PuzzleNode::generate_successors(const PuzzleNode& goal_n
 	}
 
 	return successors;
+}
+
+std::ostream& operator<<(std::ostream& os, const PuzzleNode& puzzle_node)
+{
+	unsigned i = 0;
+
+	while (i != puzzle_node.grid_layout.size()) {
+		auto sub_string = puzzle_node.grid_layout.substr(i, 3);
+		i += 3;
+
+		os << sub_string << "\n";
+	}
+
+	return os;
 }
