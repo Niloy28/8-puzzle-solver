@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-enum direction { north, south, east, west };
+enum direction { north = -3, south = 3, east = 1, west = -1 };
 
 struct PuzzleNode
 {
@@ -21,7 +21,9 @@ struct PuzzleNode
 	explicit PuzzleNode(const std::string& grid_layout);
 	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source);
 	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source, unsigned distance_from_goal);
-	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source, unsigned distance_from_goal, PuzzleNode parent);
+	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source, unsigned distance_from_goal,
+	                    const PuzzleNode& parent);
+	explicit PuzzleNode(const std::string& grid_layout, unsigned distance_from_source, const PuzzleNode& parent);
 
 	// overloaded operators
 	bool operator == (const PuzzleNode& puzzle_node) const;
@@ -31,9 +33,9 @@ struct PuzzleNode
 	/*
 	 * is_unique(): determines whether *this is a previously explored node,
 	 *				by comparing *this against visited_nodes container.
-	 *				
+	 *
 	 *	generate_successors(): generates successor nodes by performing all possible
-	 *						   slides on *this. The argument passed is used by 
+	 *						   slides on *this. The argument passed is used by
 	 *						   calculate_heuristics() called within the function.
 	 *						   This function does not use goal_node in any way.
 	 */
